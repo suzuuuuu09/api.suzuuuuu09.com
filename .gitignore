@@ -1,0 +1,10 @@
+# deps
+node_modules/
+
+# Wrangler files
+/.wrangler
+.dev.vars
+
+# Environment variables
+.env
+.env.*

@@ -1,0 +1,10 @@
+// キャッシュ保持の時間(時間)
+export const CACHE_MAX_TIME = 1; // 1時間
+
+export const CONTRIB_CONFIG = {
+	USERNAME: "suzuuuuu09",
+	CACHE: {
+		cacheName: "contrib-cache",
+		cacheControl: `public, max-age=${CACHE_MAX_TIME * 3600}`,
+	},
+};
