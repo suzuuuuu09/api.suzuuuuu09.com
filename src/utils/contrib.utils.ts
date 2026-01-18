@@ -1,20 +1,14 @@
 import { ofetch } from "ofetch";
 import { contribSchema } from "@/schemas/contrib.schema";
-
-const LEVEL_MAP: Record<string, number> = {
-	NONE: 0,
-	FIRST_QUARTILE: 1,
-	SECOND_QUARTILE: 2,
-	THIRD_QUARTILE: 3,
-	FOURTH_QUARTILE: 4,
-};
+import { LEVEL_MAP, type ContributionWeek } from "@/types/contrib.types";
 
 export const fetchContribData = async (
 	username: string,
 	to: string,
 	from: string,
 	token: string,
-) => {
+): Promise<ContributionWeek[]> => {
+	// Contributionの情報をGraphQLクエリ
 	const query = `
 		query($u: String!, $from: DateTime, $to: DateTime) {
 			user(login: $u) {
@@ -33,7 +27,6 @@ export const fetchContribData = async (
 		}
 	`;
 
-	// Github GraphQL APIを叩く
 	const response = await ofetch("https://api.github.com/graphql", {
 		method: "POST",
 		headers: {
@@ -51,20 +44,22 @@ export const fetchContribData = async (
 		},
 	});
 
+	// スキーマでレスポンスを検証
 	const parsed = contribSchema.parse(response);
+
+	// カレンダー情報を抽出
 	const calendar =
 		parsed.data.user.contributionsCollection.contributionCalendar;
 
-	// contributionLevelを数値に変換
-	const weeks = calendar.weeks.map((week) => {
-		return {
-			contributionDays: week.contributionDays.map((day) => ({
-				date: day.date,
-				contributionCount: day.contributionCount,
-				contributionLevel: LEVEL_MAP[day.contributionLevel],
-			})),
-		};
-	});
+	// レベルを数値に変換して返す
+	const weeks = calendar.weeks.map((week) => ({
+		contributionDays: week.contributionDays.map((day) => ({
+			date: day.date,
+			contributionCount: day.contributionCount,
+			// レベルを数値に変換
+			contributionLevel: LEVEL_MAP[day.contributionLevel] ?? 0,
+		})),
+	}));
 
 	return weeks;
 };

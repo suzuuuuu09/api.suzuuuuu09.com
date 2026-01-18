@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+// ContributionLevelで使われる
+const contributionLevelEnum = z.enum([
+	"NONE",
+	"FIRST_QUARTILE",
+	"SECOND_QUARTILE",
+	"THIRD_QUARTILE",
+	"FOURTH_QUARTILE",
+]);
+
+// GithubのContributionsCollectionのスキーマ
 export const contribSchema = z.object({
 	data: z.object({
 		user: z.object({
@@ -9,13 +19,9 @@ export const contribSchema = z.object({
 						z.object({
 							contributionDays: z.array(
 								z.object({
-									date: z.string(), // 日付
-									contributionCount: z.number(), // 貢献数
-
-									// "NONE", "FIRST_QUARTILE", "SECOND_QUARTILE",
-									// "THIRD_QUARTILE", "FOURTH_QUARTILE"
-									// のデータで送られてくる
-									contributionLevel: z.string(),
+									date: z.string(),
+									contributionCount: z.number(),
+									contributionLevel: contributionLevelEnum,
 								}),
 							),
 						}),
@@ -25,3 +31,5 @@ export const contribSchema = z.object({
 		}),
 	}),
 });
+
+export type ContribSchema = z.infer<typeof contribSchema>;
