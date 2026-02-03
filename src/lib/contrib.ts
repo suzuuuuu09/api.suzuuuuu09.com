@@ -1,19 +1,20 @@
 import { ofetch } from "ofetch";
-import { contribSchema } from "@/schemas/contrib.schema";
-import { LEVEL_MAP, type ContributionWeek } from "@/types/contrib.types";
+import { contribSchema } from "@/schemas/contrib";
+import { type ContributionData, LEVEL_MAP } from "@/types/contrib";
 
 export const fetchContribData = async (
 	username: string,
 	to: string,
 	from: string,
 	token: string,
-): Promise<ContributionWeek[]> => {
+): Promise<ContributionData> => {
 	// Contributionの情報をGraphQLクエリ
 	const query = `
 		query($u: String!, $from: DateTime, $to: DateTime) {
 			user(login: $u) {
 				contributionsCollection(from: $from, to: $to) {
 					contributionCalendar {
+						totalContributions
 						weeks {
 							contributionDays {
 								date
@@ -53,13 +54,16 @@ export const fetchContribData = async (
 
 	// レベルを数値に変換して返す
 	const weeks = calendar.weeks.map((week) => ({
-		contributionDays: week.contributionDays.map((day) => ({
+		days: week.contributionDays.map((day) => ({
 			date: day.date,
-			contributionCount: day.contributionCount,
+			count: day.contributionCount,
 			// レベルを数値に変換
-			contributionLevel: LEVEL_MAP[day.contributionLevel] ?? 0,
+			level: LEVEL_MAP[day.contributionLevel] ?? 0,
 		})),
 	}));
 
-	return weeks;
+	return {
+		total: calendar.totalContributions,
+		weeks,
+	};
 };

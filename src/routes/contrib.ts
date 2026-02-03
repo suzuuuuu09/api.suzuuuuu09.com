@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 import { cache } from "hono/cache";
 import { CONTRIB_CONFIG } from "@/consts";
-import { getRangeDate } from "@/utils/date";
-import { fetchContribData } from "@/utils/contrib.utils";
+import { fetchContribData } from "@/lib/contrib";
+import { getRangeDate } from "@/lib/date";
 
 interface Env {
 	GITHUB_TOKEN: string;
@@ -16,6 +16,7 @@ contrib.get("/", cache(CONTRIB_CONFIG.CACHE), async (c) => {
 	const { from, to } = getRangeDate();
 
 	try {
+		// biome-ignore format: next-line
 		// GIthubのAPIを叩いてコントリブーションのデータを取得
 		const data = await fetchContribData(
 			username,
@@ -28,7 +29,8 @@ contrib.get("/", cache(CONTRIB_CONFIG.CACHE), async (c) => {
 			username,
 			from,
 			to,
-			weeks: data,
+			total: data.total,
+			weeks: data.weeks,
 		});
 	} catch (error) {
 		console.error("Failed to fetch contribution data:", error);

@@ -9,27 +9,28 @@ const contributionLevelEnum = z.enum([
 	"FOURTH_QUARTILE",
 ]);
 
+const contributionDaysSchema = z.object({
+	date: z.string(),
+	contributionCount: z.number(),
+	contributionLevel: contributionLevelEnum,
+});
+
+const contributionWeekSchema = z.object({
+	contributionDays: z.array(contributionDaysSchema),
+});
+
 // GithubのContributionsCollectionのスキーマ
 export const contribSchema = z.object({
 	data: z.object({
 		user: z.object({
 			contributionsCollection: z.object({
 				contributionCalendar: z.object({
-					weeks: z.array(
-						z.object({
-							contributionDays: z.array(
-								z.object({
-									date: z.string(),
-									contributionCount: z.number(),
-									contributionLevel: contributionLevelEnum,
-								}),
-							),
-						}),
-					),
+					totalContributions: z.number(),
+					weeks: z.array(contributionWeekSchema),
 				}),
 			}),
 		}),
 	}),
 });
 
-export type ContribSchema = z.infer<typeof contribSchema>;
+export type ContributionType = z.infer<typeof contribSchema>;

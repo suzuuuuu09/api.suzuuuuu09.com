@@ -15,12 +15,15 @@ export const LEVEL_MAP: Record<ContributionLevel, number> = {
 
 export interface ContributionDay {
 	date: string;
-	contributionCount: number;
-	contributionLevel: number;
+	count: number;
+	level: number;
 }
 
 export interface ContributionWeek {
-	contributionDays: ContributionDay[];
+	days: ContributionDay[];
 }
 
-
+export interface ContributionData {
+	total: number;
+	weeks: ContributionWeek[];
+}
