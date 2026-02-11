@@ -1,12 +1,12 @@
 {
-  "compilerOptions": {
+	"compilerOptions": {
 		"baseUrl": "./",
 		"paths": {
 			"@/*": ["src/*"]
 		},
-    "strict": true,
-    "jsx": "react-jsx",
-    "jsxImportSource": "hono/jsx",
+		"strict": true,
+		"jsx": "react-jsx",
+		"jsxImportSource": "hono/jsx",
 		"esModuleInterop": true
-  }
+	}
 }

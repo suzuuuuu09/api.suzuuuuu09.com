@@ -3,7 +3,7 @@
 	"scripts": {
 		"dev": "wrangler dev",
 		"deploy": "wrangler deploy",
-		"format": "biome format --write ./src",
+		"format": "biome format --write ./",
 		"lint": "biome liint"
 	},
 	"dependencies": {
