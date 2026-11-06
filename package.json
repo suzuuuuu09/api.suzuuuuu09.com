@@ -1,6 +1,7 @@
 {
 	"name": "api.suzuuuuu09.com",
 	"scripts": {
+		"test": "bun --no-env-file test",
 		"dev": "wrangler dev",
 		"deploy": "wrangler deploy",
 		"format": "biome format --write ./",
