@@ -8,3 +8,10 @@ export const CONTRIB_CONFIG = {
 		cacheControl: `public, max-age=${CACHE_MAX_TIME * 3600}`,
 	},
 } as const;
+
+export const WAKATIME_CONFIG = {
+	CACHE: {
+		cacheName: "wakatime-cache",
+		cacheControl: `public, max-age=${CACHE_MAX_TIME * 3600}`,
+	},
+} as const;
