@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export { errorResponseSchema } from "@/schemas/contrib";
+
 const wakaTimeStatItemSchema = z.object({
 	name: z.string(),
 	total_seconds: z.number(),
@@ -32,3 +34,24 @@ export const wakaTimeStatsSchema = z.object({
 });
 
 export type WakaTimeStatsResponse = z.infer<typeof wakaTimeStatsSchema>;
+
+export const wakaTimeResponseItemSchema = z.object({
+	name: z.string(),
+	totalSeconds: z.number(),
+	percent: z.number(),
+	text: z.string(),
+});
+
+// 公開レスポンスのスキーマ（GET /wakatime）
+export const wakaTimeResponseSchema = z.object({
+	range: z.string(),
+	start: z.string(),
+	end: z.string(),
+	totalSeconds: z.number(),
+	dailyAverageSeconds: z.number(),
+	humanReadableTotal: z.string(),
+	humanReadableDailyAverage: z.string(),
+	languages: z.array(wakaTimeResponseItemSchema),
+	editors: z.array(wakaTimeResponseItemSchema),
+	operatingSystems: z.array(wakaTimeResponseItemSchema),
+});

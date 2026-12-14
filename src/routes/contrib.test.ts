@@ -9,6 +9,7 @@ import {
 	test,
 } from "bun:test";
 import app from "../index";
+import { contribResponseSchema } from "../schemas/contrib";
 
 const from = "2025-01-17T00:00:00Z";
 const to = "2026-01-17T23:59:59Z";
@@ -84,12 +85,14 @@ describe("API", () => {
 
 		expect(response.status).toBe(200);
 		expect(response.headers.get("Content-Type")).toContain("application/json");
-		expect(await response.json()).toEqual({
+		const body = await response.json();
+		expect(body).toEqual({
 			username: "suzuuuuu09",
 			from,
 			to,
 			...expectedData,
 		});
+		expect(contribResponseSchema.strict().parse(body)).toEqual(body);
 
 		const [url, options] = fetchMock.mock.calls[0];
 		expect(url).toBe("https://api.github.com/graphql");

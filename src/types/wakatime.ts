@@ -1,19 +1,9 @@
-export interface WakaTimeStatItem {
-	name: string;
-	totalSeconds: number;
-	percent: number;
-	text: string;
-}
+import type { z } from "zod";
+import type {
+	wakaTimeResponseItemSchema,
+	wakaTimeResponseSchema,
+} from "@/schemas/wakatime";
 
-export interface WakaTimeStatsData {
-	range: string;
-	start: string;
-	end: string;
-	totalSeconds: number;
-	dailyAverageSeconds: number;
-	humanReadableTotal: string;
-	humanReadableDailyAverage: string;
-	languages: WakaTimeStatItem[];
-	editors: WakaTimeStatItem[];
-	operatingSystems: WakaTimeStatItem[];
-}
+export type WakaTimeStatItem = z.infer<typeof wakaTimeResponseItemSchema>;
+
+export type WakaTimeStatsData = z.infer<typeof wakaTimeResponseSchema>;

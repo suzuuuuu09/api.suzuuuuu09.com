@@ -1,5 +1,6 @@
 import { afterAll, afterEach, describe, expect, spyOn, test } from "bun:test";
 import app from "../index";
+import { wakaTimeResponseSchema } from "../schemas/wakatime";
 
 const apiKey = "waka_test_api_key";
 
@@ -115,6 +116,7 @@ describe("WakaTime API", () => {
 		});
 		expect("projects" in json).toBe(false);
 		expect("machines" in json).toBe(false);
+		expect(wakaTimeResponseSchema.strict().parse(json)).toEqual(json);
 
 		const [url, options] = fetchMock.mock.calls[0];
 		expect(url).toBe(
