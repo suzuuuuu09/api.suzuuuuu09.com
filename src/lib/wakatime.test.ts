@@ -1,4 +1,6 @@
 import { afterAll, afterEach, describe, expect, spyOn, test } from "bun:test";
+import { FetchError } from "ofetch";
+import { ZodError } from "zod";
 import { fetchWakaTimeStats, WakaTimePendingError } from "@/lib/wakatime";
 
 const apiKey = "waka_test_api_key";
@@ -143,30 +145,22 @@ describe("fetchWakaTimeStats", () => {
 		);
 	});
 
-	test("HTTP エラー時は通常のエラーを投げる", async () => {
+	test("HTTP エラー時は 401 の FetchError を投げる", async () => {
 		fetchMock.mockResolvedValue(
 			Response.json({ error: "Unauthorized" }, { status: 401 }),
 		);
 
-		try {
-			await fetchWakaTimeStats(apiKey);
-			throw new Error("Expected fetchWakaTimeStats to reject");
-		} catch (error) {
-			expect(error).not.toBeInstanceOf(WakaTimePendingError);
-		}
+		const error = await fetchWakaTimeStats(apiKey).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(FetchError);
+		expect((error as FetchError).statusCode).toBe(401);
 	});
 
-	test("スキーマ不正時はエラーを投げる", async () => {
+	test("スキーマ不正時は ZodError を投げる", async () => {
 		fetchMock.mockResolvedValue(
 			Response.json(wakaTimeResponse({ total_seconds: "36000" })),
 		);
 
-		try {
-			await fetchWakaTimeStats(apiKey);
-			throw new Error("Expected fetchWakaTimeStats to reject");
-		} catch (error) {
-			expect(error).not.toBeInstanceOf(WakaTimePendingError);
-		}
+		await expect(fetchWakaTimeStats(apiKey)).rejects.toThrow(ZodError);
 	});
 
 	test("API キーが空の場合はエラーを投げる", async () => {
