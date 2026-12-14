@@ -122,7 +122,7 @@ describe("WakaTime API", () => {
 		);
 		expect(options?.method).toBe("GET");
 		const headers = new Headers(options?.headers);
-		expect(headers.get("Authorization")).toBe(`Basic ${btoa(apiKey)}`);
+		expect(headers.get("Authorization")).toBe(`Bearer ${apiKey}`);
 	});
 
 	test.each([

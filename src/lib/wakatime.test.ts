@@ -70,7 +70,7 @@ afterEach(() => {
 });
 
 describe("fetchWakaTimeStats", () => {
-	test("Basic 認証で last_7_days の統計を取得し、projects と machines を除外して返す", async () => {
+	test("Bearer 認証で last_7_days の統計を取得し、projects と machines を除外して返す", async () => {
 		fetchMock.mockResolvedValue(Response.json(wakaTimeResponse()));
 
 		const result = await fetchWakaTimeStats(apiKey);
@@ -117,7 +117,7 @@ describe("fetchWakaTimeStats", () => {
 		);
 		expect(options?.method).toBe("GET");
 		const headers = new Headers(options?.headers);
-		expect(headers.get("Authorization")).toBe(`Basic ${btoa(apiKey)}`);
+		expect(headers.get("Authorization")).toBe(`Bearer ${apiKey}`);
 	});
 
 	test("HTTP 202 Accepted の場合は WakaTimePendingError を投げる", async () => {
