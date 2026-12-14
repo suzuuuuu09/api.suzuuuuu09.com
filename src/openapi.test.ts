@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import app from "./index";
+import { contribResponseSchema } from "./schemas/contrib";
+import { wakaTimeResponseSchema } from "./schemas/wakatime";
 
 describe("OpenAPI", () => {
 	test("/openapi.json は /contrib と /wakatime のパスを含み、/docs は HTML を返す", async () => {
@@ -7,8 +9,25 @@ describe("OpenAPI", () => {
 
 		expect(openapiResponse.status).toBe(200);
 		const spec = await openapiResponse.json();
+		expect(spec.openapi).toBe("3.1.0");
 		expect(spec.paths["/contrib"].get).toBeDefined();
 		expect(spec.paths["/wakatime"].get).toBeDefined();
+
+		const contribResponses = spec.paths["/contrib"].get.responses;
+		expect(Object.keys(contribResponses)).toEqual(["200", "500"]);
+		const contrib200Properties =
+			contribResponses["200"].content["application/json"].schema.properties;
+		expect(Object.keys(contrib200Properties)).toEqual(
+			Object.keys(contribResponseSchema.shape),
+		);
+
+		const wakatimeResponses = spec.paths["/wakatime"].get.responses;
+		expect(Object.keys(wakatimeResponses)).toEqual(["200", "500", "503"]);
+		const wakatime200Properties =
+			wakatimeResponses["200"].content["application/json"].schema.properties;
+		expect(Object.keys(wakatime200Properties)).toEqual(
+			Object.keys(wakaTimeResponseSchema.shape),
+		);
 
 		const docsResponse = await app.request("/docs");
 

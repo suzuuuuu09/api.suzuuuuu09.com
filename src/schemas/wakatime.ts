@@ -35,7 +35,7 @@ export const wakaTimeStatsSchema = z.object({
 
 export type WakaTimeStatsResponse = z.infer<typeof wakaTimeStatsSchema>;
 
-const wakaTimeResponseItemSchema = z.object({
+export const wakaTimeResponseItemSchema = z.object({
 	name: z.string(),
 	totalSeconds: z.number(),
 	percent: z.number(),

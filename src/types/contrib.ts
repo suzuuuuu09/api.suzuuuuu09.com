@@ -1,3 +1,10 @@
+import type { z } from "zod";
+import type {
+	contribDataSchema,
+	contribResponseDaySchema,
+	contribResponseWeekSchema,
+} from "@/schemas/contrib";
+
 type ContributionLevel =
 	| "NONE"
 	| "FIRST_QUARTILE"
@@ -13,17 +20,8 @@ export const LEVEL_MAP: Record<ContributionLevel, number> = {
 	FOURTH_QUARTILE: 4,
 };
 
-export interface ContributionDay {
-	date: string;
-	count: number;
-	level: number;
-}
+export type ContributionDay = z.infer<typeof contribResponseDaySchema>;
 
-export interface ContributionWeek {
-	days: ContributionDay[];
-}
+export type ContributionWeek = z.infer<typeof contribResponseWeekSchema>;
 
-export interface ContributionData {
-	total: number;
-	weeks: ContributionWeek[];
-}
+export type ContributionData = z.infer<typeof contribDataSchema>;

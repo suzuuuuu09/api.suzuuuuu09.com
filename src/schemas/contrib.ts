@@ -35,24 +35,29 @@ export const contribSchema = z.object({
 
 export type ContributionType = z.infer<typeof contribSchema>;
 
-// 公開レスポンスのスキーマ（GET /contrib）
-export const contribResponseSchema = z.object({
-	username: z.string(),
-	from: z.string(),
-	to: z.string(),
-	total: z.number(),
-	weeks: z.array(
-		z.object({
-			days: z.array(
-				z.object({
-					date: z.string(),
-					count: z.number(),
-					level: z.number(),
-				}),
-			),
-		}),
-	),
+export const contribResponseDaySchema = z.object({
+	date: z.string(),
+	count: z.number(),
+	level: z.number(),
 });
+
+export const contribResponseWeekSchema = z.object({
+	days: z.array(contribResponseDaySchema),
+});
+
+export const contribDataSchema = z.object({
+	total: z.number(),
+	weeks: z.array(contribResponseWeekSchema),
+});
+
+// 公開レスポンスのスキーマ（GET /contrib）
+export const contribResponseSchema = z
+	.object({
+		username: z.string(),
+		from: z.string(),
+		to: z.string(),
+	})
+	.extend(contribDataSchema.shape);
 
 // エラーレスポンスのスキーマ
 export const errorResponseSchema = z.object({

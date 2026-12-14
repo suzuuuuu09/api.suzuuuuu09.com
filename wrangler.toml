@@ -5,3 +5,8 @@ compatibility_flags = [ "nodejs_compat" ]
 
 # Workers Builds の Previews（wrangler preview）に必要。空でよい。
 [previews]
+
+# hono-openapi の依存が Zod v3 用に動的 import するだけで、Zod v4 では使われないため。
+[alias]
+"zod-openapi" = "./src/stubs/unused-zod-v3-converter.ts"
+"zod-to-json-schema" = "./src/stubs/unused-zod-v3-converter.ts"
