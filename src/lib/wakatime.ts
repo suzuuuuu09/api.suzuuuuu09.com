@@ -37,7 +37,8 @@ export const fetchWakaTimeStats = async (
 	const response = await ofetch.raw(WAKATIME_STATS_URL, {
 		method: "GET",
 		headers: {
-			Authorization: `Basic ${btoa(apiKey)}`,
+			// WakaTime rejects plugin API keys for reads; a personal OAuth token sent as Bearer is required.
+			Authorization: `Bearer ${apiKey}`,
 		},
 	});
 
