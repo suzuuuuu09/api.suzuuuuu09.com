@@ -2,3 +2,6 @@ name = "api-suzuuuuu09-com"
 main = "src/index.ts"
 compatibility_date = "2026-01-17"
 compatibility_flags = [ "nodejs_compat" ]
+
+# Workers Builds の Previews（wrangler preview）に必要。空でよい。
+[previews]
