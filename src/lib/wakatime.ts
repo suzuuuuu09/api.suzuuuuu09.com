@@ -36,6 +36,8 @@ export const fetchWakaTimeStats = async (
 
 	const response = await ofetch.raw(WAKATIME_STATS_URL, {
 		method: "GET",
+		// ofetch は GET を既定で 1 回再試行し、429 でも上流を 2 回呼び出すため無効にする。
+		retry: false,
 		headers: {
 			// WakaTime rejects plugin API keys for reads; a personal OAuth token sent as Bearer is required.
 			Authorization: `Bearer ${apiKey}`,

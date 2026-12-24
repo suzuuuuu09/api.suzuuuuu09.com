@@ -164,11 +164,16 @@ describe("WakaTime API", () => {
 			status: 401,
 		},
 		{
+			name: "レート制限",
+			body: { error: "Too Many Requests" },
+			status: 429,
+		},
+		{
 			name: "スキーマ不正",
 			body: wakaTimeResponse({ total_seconds: "36000" }),
 			status: 200,
 		},
-	])("/wakatime は $name に対して内部情報を含まない 500 応答を返す", async ({
+	])("/wakatime は $name に対して上流を再度呼び出さず、内部情報を含まない 500 応答を返す", async ({
 		body,
 		status,
 	}) => {
@@ -186,6 +191,7 @@ describe("WakaTime API", () => {
 			expect(await response.json()).toEqual({
 				error: "Failed to fetch WakaTime stats",
 			});
+			expect(fetchMock).toHaveBeenCalledTimes(1);
 		} finally {
 			errorLog.mockRestore();
 		}
