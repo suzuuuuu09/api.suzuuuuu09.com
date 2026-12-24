@@ -25,6 +25,6 @@ app.get(
 		},
 	}),
 );
-app.get("/docs", swaggerUI({ url: "/openapi.json" }));
+app.get("/docs", swaggerUI({ url: "/openapi.json", version: "5.36.0" }));
 
 export default app;

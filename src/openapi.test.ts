@@ -34,4 +34,18 @@ describe("OpenAPI", () => {
 		expect(docsResponse.status).toBe(200);
 		expect(docsResponse.headers.get("Content-Type")).toContain("text/html");
 	});
+
+	test("/docs はバージョンを固定した Swagger UI の CSS と JS を読み込む", async () => {
+		const response = await app.request("/docs");
+		const html = await response.text();
+
+		const assetUrls = Array.from(
+			html.matchAll(/(?:href|src)="([^"]+)"/g),
+			([, url]) => url,
+		);
+		const pinnedUrl = expect.stringMatching(
+			/\/swagger-ui-dist@\d+\.\d+\.\d+\//,
+		);
+		expect(assetUrls).toEqual([pinnedUrl, pinnedUrl]);
+	});
 });
