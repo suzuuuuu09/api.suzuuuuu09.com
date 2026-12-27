@@ -52,6 +52,26 @@ test.each([
 		},
 	},
 	{
+		route: "/github/contrib",
+		urls: [
+			"/github/contrib",
+			"/github/contrib?v=1",
+			"/github/contrib?v=2",
+			"/%67ithub/contrib",
+			"/github/contri%62?v=1",
+			"https://localhost:8443/github/contrib",
+		],
+		upstreamBody: {
+			data: {
+				user: {
+					contributionsCollection: {
+						contributionCalendar: { totalContributions: 10, weeks: [] },
+					},
+				},
+			},
+		},
+	},
+	{
 		route: "/wakatime",
 		urls: [
 			"/wakatime",
@@ -100,6 +120,7 @@ test.each([
 		await Promise.all(cacheWrites);
 
 		expect(response.status).toBe(200);
+		expect(response.headers.get("Cache-Control")).toBe("public, max-age=3600");
 		bodies.push(await response.text());
 	}
 

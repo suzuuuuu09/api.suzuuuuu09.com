@@ -45,7 +45,7 @@ Workers Builds の Previews を使い、Preview URL は Cloudflare Access で保
 ### S1 公開データのルート
 - paths: `src/routes/**`, `src/consts.ts`
 - reached by: P1
-- input: `GET /contrib` と `GET /wakatime` のパス、クエリ、ヘッダー。ハンドラーはこれらの値を読まない。`cache()` は URL をキーに使う。
+- input: `GET /github/contrib`、`GET /wakatime`、非推奨の `GET /contrib` のパス、クエリ、ヘッダー。ハンドラーはこれらの値を読まない。`cache()` はホスト名とデコード済みのパスだけをキーに使う。
 - invariants:
   - I1 対象の GitHub ユーザーは定数で決まり、リクエストからは変えられない。Enforced: `src/consts.ts` `CONTRIB_CONFIG.USERNAME`。
   - I2 失敗時のレスポンスは固定の文言だけを返し、例外の内容を含めない。Enforced: `src/routes/contrib.ts` と `src/routes/wakatime.ts` の `catch`。

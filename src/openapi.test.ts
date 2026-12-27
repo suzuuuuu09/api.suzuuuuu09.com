@@ -35,6 +35,17 @@ describe("OpenAPI", () => {
 		expect(docsResponse.headers.get("Content-Type")).toContain("text/html");
 	});
 
+	test("/github/contrib は /contrib と同じレスポンスを定義し、/contrib だけを非推奨にする", async () => {
+		const response = await app.request("/openapi.json");
+		const { paths } = await response.json();
+
+		expect(paths["/github/contrib"].get.responses).toEqual(
+			paths["/contrib"].get.responses,
+		);
+		expect(paths["/contrib"].get.deprecated).toBe(true);
+		expect(paths["/github/contrib"].get.deprecated).not.toBe(true);
+	});
+
 	test("/docs はバージョンを固定した Swagger UI の CSS と JS を読み込む", async () => {
 		const response = await app.request("/docs");
 		const html = await response.text();
