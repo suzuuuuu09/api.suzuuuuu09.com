@@ -2,6 +2,7 @@ import { swaggerUI } from "@hono/swagger-ui";
 import { Hono } from "hono";
 import { openAPIRouteHandler } from "hono-openapi";
 import { createContribRoute } from "./routes/contrib";
+import repos from "./routes/repos";
 import wakatime from "./routes/wakatime";
 
 const app = new Hono();
@@ -12,6 +13,7 @@ app.get("/", (c) => {
 
 app.route("/contrib", createContribRoute({ deprecated: true }));
 app.route("/github/contrib", createContribRoute());
+app.route("/github/repos", repos);
 app.route("/wakatime", wakatime);
 
 app.get(

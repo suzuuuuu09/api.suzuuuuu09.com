@@ -4,7 +4,7 @@
 下書き。所有者の確認が済むまで、`(assumed)` の付いた記述は推測として扱う。
 
 ## System
-Cloudflare Workers で動く、個人用の読み取り専用 HTTP API。所有者 1 人の GitHub コントリビューションと WakaTime 統計を公開する。
+Cloudflare Workers で動く、個人用の読み取り専用 HTTP API。所有者 1 人の GitHub コントリビューション、GitHub の Pinned リポジトリと公開リポジトリの一覧、WakaTime 統計を公開する。
 認証、ユーザーアカウント、データベース、書き込み操作はない。運用者は所有者 1 人のみ。
 本番はカスタムドメイン `api.suzuuuuu09.com` でインターネットに公開される (assumed)。
 `wrangler.toml` に `routes` と `workers_dev` の指定がないため、`workers.dev` の URL でも同じコードに到達できる (assumed)。
@@ -13,7 +13,7 @@ Workers Builds の Previews を使い、Preview URL は Cloudflare Access で保
 
 ## Principals
 - P1 匿名クライアント: インターネット上の誰でも。Controls: メソッド、パス、クエリ、ヘッダー、ボディ、リクエストの量と頻度。Trusted for: nothing。
-- P2 上流 API: GitHub GraphQL API と WakaTime API。Controls: レスポンスのステータスと本文。Trusted for: 統計値の内容。レスポンスの形は信頼しない。
+- P2 上流 API: GitHub GraphQL API と WakaTime API。Controls: レスポンスのステータスと本文。Trusted for: 統計値とリポジトリ情報の内容。レスポンスの形は信頼しない。
 - P3 第三者コードの配布元: npm パッケージの公開者、`/docs` のスクリプトを配信する jsDelivr。Controls: 依存パッケージと Swagger UI の中身。Trusted for: 所有者が選んだバージョンの動作。
 - P4 外部のプルリクエスト作成者: 公開リポジトリをフォークした誰でも。Controls: CI が実行するブランチのコード。Trusted for: nothing。
 - P5 所有者: リポジトリ、Cloudflare アカウント、シークレットの管理者。Controls: コード、設定、シークレット。Trusted for: すべて。
@@ -45,11 +45,11 @@ Workers Builds の Previews を使い、Preview URL は Cloudflare Access で保
 ### S1 公開データのルート
 - paths: `src/routes/**`, `src/consts.ts`
 - reached by: P1
-- input: `GET /github/contrib`、`GET /wakatime`、非推奨の `GET /contrib` のパス、クエリ、ヘッダー。ハンドラーはこれらの値を読まない。`cache()` はホスト名とデコード済みのパスだけをキーに使う。
+- input: `GET /github/contrib`、`GET /github/repos`、`GET /wakatime`、非推奨の `GET /contrib` のパス、クエリ、ヘッダー。ハンドラーはこれらの値を読まない。`cache()` はホスト名とデコード済みのパスだけをキーに使う。
 - invariants:
-  - I1 対象の GitHub ユーザーは定数で決まり、リクエストからは変えられない。Enforced: `src/consts.ts` `CONTRIB_CONFIG.USERNAME`。
-  - I2 失敗時のレスポンスは固定の文言だけを返し、例外の内容を含めない。Enforced: `src/routes/contrib.ts` と `src/routes/wakatime.ts` の `catch`。
-  - I3 成功レスポンスは `public, max-age=3600` でキャッシュに保存する。全員に同じ内容を返せるデータだけを扱う。Enforced: `src/routes/contrib.ts` と `src/routes/wakatime.ts` の `cache()`。
+  - I1 対象の GitHub ユーザーは定数で決まり、リクエストからは変えられない。Enforced: `src/consts.ts` `CONTRIB_CONFIG.USERNAME` と `REPOS_CONFIG.USERNAME`。
+  - I2 失敗時のレスポンスは固定の文言だけを返し、例外の内容を含めない。Enforced: `src/routes/contrib.ts`、`src/routes/repos.ts`、`src/routes/wakatime.ts` の `catch`。
+  - I3 成功レスポンスは `public, max-age=3600` でキャッシュに保存する。全員に同じ内容を返せるデータだけを扱う。Enforced: `src/routes/contrib.ts`、`src/routes/repos.ts`、`src/routes/wakatime.ts` の `cache()`。
 - sinks: 所有者のトークンを使う上流リクエスト、共有キャッシュへの書き込み、`console.error`。
 
 ### S2 上流 API クライアント
@@ -57,9 +57,10 @@ Workers Builds の Previews を使い、Preview URL は Cloudflare Access で保
 - reached by: P1, P2
 - input: P2 のレスポンス本文とステータス。P1 が決められるのは呼び出しの発生だけ。
 - invariants:
-  - I4 トークンは固定の HTTPS ホストにだけ、`Authorization` ヘッダーで送る。Enforced: `src/lib/contrib.ts` `fetchContribData`、`src/lib/wakatime.ts` `WAKATIME_STATS_URL`。
-  - I5 上流のレスポンスは Zod で検証してから使う。Enforced: `src/lib/contrib.ts` `contribSchema.parse`、`src/lib/wakatime.ts` `wakaTimeStatsSchema.parse`。
-  - I6 公開するフィールドは 1 つずつ明示して詰め替える。上流のオブジェクトをそのまま返さず、`projects` と `machines` は含めない。Enforced: `src/lib/contrib.ts` `fetchContribData`、`src/lib/wakatime.ts` `fetchWakaTimeStats` と `mapStatItems`。
+  - I4 トークンは固定の HTTPS ホストにだけ、`Authorization` ヘッダーで送る。Enforced: `src/lib/contrib.ts` `fetchContribData`、`src/lib/repos.ts` `fetchRepos`、`src/lib/wakatime.ts` `WAKATIME_STATS_URL`。
+  - I5 上流のレスポンスは Zod で検証してから使う。Enforced: `src/lib/contrib.ts` `contribSchema.parse`、`src/lib/repos.ts` `reposSchema.parse`、`src/lib/wakatime.ts` `wakaTimeStatsSchema.parse`。
+  - I6 公開するフィールドは 1 つずつ明示して詰め替える。上流のオブジェクトをそのまま返さず、`projects` と `machines` は含めない。Enforced: `src/lib/contrib.ts` `fetchContribData`、`src/lib/repos.ts` `toRepository`、`src/lib/wakatime.ts` `fetchWakaTimeStats` と `mapStatItems`。
+  - I12 非公開リポジトリは公開しない。`repositories` は GraphQL の引数で公開リポジトリに絞り、Pinned と `repositories` のどちらも `isPrivate` が `false` のものだけを返す。`isPrivate` が欠けたレスポンスは I5 の検証で失敗する。Enforced: `src/lib/repos.ts` `REPOS_QUERY` と `selectPublic`、`src/schemas/repos.ts` `reposSchema`。
 - sinks: `api.github.com` と `api.wakatime.com` への認証付きリクエスト、公開レスポンス。
 
 ### S3 API ドキュメント
@@ -82,5 +83,5 @@ Workers Builds の Previews を使い、Preview URL は Cloudflare Access で保
 - sinks: 本番へのデプロイ、CI 上でのコード実行。
 
 ## Global invariants
-- G1 シークレットの値をリポジトリに置かず、Workers のバインディングから受け取る。Enforced: `src/routes/contrib.ts` `Env`、`src/routes/wakatime.ts` `Env`。
-- G2 状態を変更する操作を公開しない。公開ルートは `GET` だけ。Enforced: `src/index.ts`、`src/routes/contrib.ts`、`src/routes/wakatime.ts` のルート登録。
+- G1 シークレットの値をリポジトリに置かず、Workers のバインディングから受け取る。Enforced: `src/routes/contrib.ts` `Env`、`src/routes/repos.ts` `Env`、`src/routes/wakatime.ts` `Env`。
+- G2 状態を変更する操作を公開しない。公開ルートは `GET` だけ。Enforced: `src/index.ts`、`src/routes/contrib.ts`、`src/routes/repos.ts`、`src/routes/wakatime.ts` のルート登録。

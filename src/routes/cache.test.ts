@@ -72,6 +72,25 @@ test.each([
 		},
 	},
 	{
+		route: "/github/repos",
+		urls: [
+			"/github/repos",
+			"/github/repos?v=1",
+			"/github/repos?v=2",
+			"/%67ithub/repos",
+			"/github/repo%73?v=1",
+			"https://localhost:8443/github/repos",
+		],
+		upstreamBody: {
+			data: {
+				user: {
+					pinnedItems: { nodes: [] },
+					repositories: { nodes: [] },
+				},
+			},
+		},
+	},
+	{
 		route: "/wakatime",
 		urls: [
 			"/wakatime",
