@@ -79,9 +79,9 @@ afterEach(() => {
 	setSystemTime();
 });
 
-describe("API", () => {
-	test("/contrib は設定されたユーザー・期間・認証情報で取得し、全レベルと週の区切りを JSON で返す", async () => {
-		const response = await app.request("/contrib", {}, { GITHUB_TOKEN: token });
+describe.each(["/contrib", "/github/contrib"])("%s", (path) => {
+	test("設定されたユーザー・期間・認証情報で取得し、全レベルと週の区切りを JSON で返す", async () => {
+		const response = await app.request(path, {}, { GITHUB_TOKEN: token });
 
 		expect(response.status).toBe(200);
 		expect(response.headers.get("Content-Type")).toContain("application/json");
@@ -128,7 +128,7 @@ describe("API", () => {
 			]),
 			status: 200,
 		},
-	])("/contrib は $name に対して内部情報を含まない 500 応答を返す", async ({
+	])("$name に対して内部情報を含まない 500 応答を返す", async ({
 		body,
 		status,
 	}) => {
@@ -136,11 +136,7 @@ describe("API", () => {
 		const errorLog = spyOn(console, "error").mockImplementation(() => {});
 
 		try {
-			const response = await app.request(
-				"/contrib",
-				{},
-				{ GITHUB_TOKEN: token },
-			);
+			const response = await app.request(path, {}, { GITHUB_TOKEN: token });
 
 			expect(response.status).toBe(500);
 			expect(await response.json()).toEqual({

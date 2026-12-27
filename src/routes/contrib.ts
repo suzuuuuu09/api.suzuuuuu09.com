@@ -10,59 +10,62 @@ interface Env {
 	GITHUB_TOKEN: string;
 }
 
-const contrib = new Hono<{ Bindings: Env }>();
+export const createContribRoute = ({ deprecated = false } = {}) => {
+	const contrib = new Hono<{ Bindings: Env }>();
 
-contrib.get(
-	"/",
-	describeRoute({
-		description: "Get contribution data for the configured GitHub user",
-		responses: {
-			200: {
-				description: "Contribution data",
-				content: {
-					"application/json": {
-						schema: resolver(contribResponseSchema),
+	contrib.get(
+		"/",
+		describeRoute({
+			deprecated,
+			description: "Get contribution data for the configured GitHub user",
+			responses: {
+				200: {
+					description: "Contribution data",
+					content: {
+						"application/json": {
+							schema: resolver(contribResponseSchema),
+						},
+					},
+				},
+				500: {
+					description: "Failed to fetch contribution data",
+					content: {
+						"application/json": {
+							schema: resolver(errorResponseSchema),
+						},
 					},
 				},
 			},
-			500: {
-				description: "Failed to fetch contribution data",
-				content: {
-					"application/json": {
-						schema: resolver(errorResponseSchema),
-					},
-				},
-			},
-		},
-	}),
-	cache(CONTRIB_CONFIG.CACHE),
-	async (c) => {
-		const username = CONTRIB_CONFIG.USERNAME;
+		}),
+		cache(CONTRIB_CONFIG.CACHE),
+		async (c) => {
+			const username = CONTRIB_CONFIG.USERNAME;
 
-		const { from, to } = getRangeDate();
+			const { from, to } = getRangeDate();
 
-		try {
-			// biome-ignore format: next-line
-			// GIthubのAPIを叩いてコントリブーションのデータを取得
-			const data = await fetchContribData(
-			username,
-			to,
-			from,
-			c.env.GITHUB_TOKEN
-		);
-
-			return c.json({
+			try {
+				// biome-ignore format: next-line
+				// GIthubのAPIを叩いてコントリブーションのデータを取得
+				const data = await fetchContribData(
 				username,
-				from,
 				to,
-				total: data.total,
-				weeks: data.weeks,
-			});
-		} catch (error) {
-			console.error("Failed to fetch contribution data:", error);
-			return c.json({ error: "Failed to fetch contribution data" }, 500);
-		}
-	},
-);
+				from,
+				c.env.GITHUB_TOKEN
+			);
 
-export default contrib;
+				return c.json({
+					username,
+					from,
+					to,
+					total: data.total,
+					weeks: data.weeks,
+				});
+			} catch (error) {
+				console.error("Failed to fetch contribution data:", error);
+				return c.json({ error: "Failed to fetch contribution data" }, 500);
+			}
+		},
+	);
+
+	return contrib;
+};

@@ -52,6 +52,45 @@ test.each([
 		},
 	},
 	{
+		route: "/github/contrib",
+		urls: [
+			"/github/contrib",
+			"/github/contrib?v=1",
+			"/github/contrib?v=2",
+			"/%67ithub/contrib",
+			"/github/contri%62?v=1",
+			"https://localhost:8443/github/contrib",
+		],
+		upstreamBody: {
+			data: {
+				user: {
+					contributionsCollection: {
+						contributionCalendar: { totalContributions: 10, weeks: [] },
+					},
+				},
+			},
+		},
+	},
+	{
+		route: "/github/repos",
+		urls: [
+			"/github/repos",
+			"/github/repos?v=1",
+			"/github/repos?v=2",
+			"/%67ithub/repos",
+			"/github/repo%73?v=1",
+			"https://localhost:8443/github/repos",
+		],
+		upstreamBody: {
+			data: {
+				user: {
+					pinnedItems: { nodes: [] },
+					repositories: { nodes: [] },
+				},
+			},
+		},
+	},
+	{
 		route: "/wakatime",
 		urls: [
 			"/wakatime",
@@ -100,6 +139,7 @@ test.each([
 		await Promise.all(cacheWrites);
 
 		expect(response.status).toBe(200);
+		expect(response.headers.get("Cache-Control")).toBe("public, max-age=3600");
 		bodies.push(await response.text());
 	}
 

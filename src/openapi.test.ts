@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import app from "./index";
 import { contribResponseSchema } from "./schemas/contrib";
+import { reposResponseSchema } from "./schemas/repos";
 import { wakaTimeResponseSchema } from "./schemas/wakatime";
 
 describe("OpenAPI", () => {
@@ -33,6 +34,42 @@ describe("OpenAPI", () => {
 
 		expect(docsResponse.status).toBe(200);
 		expect(docsResponse.headers.get("Content-Type")).toContain("text/html");
+	});
+
+	test("/github/contrib は /contrib と同じレスポンスを定義し、/contrib だけを非推奨にする", async () => {
+		const response = await app.request("/openapi.json");
+		const { paths } = await response.json();
+
+		expect(paths["/github/contrib"].get.responses).toEqual(
+			paths["/contrib"].get.responses,
+		);
+		expect(paths["/contrib"].get.deprecated).toBe(true);
+		expect(paths["/github/contrib"].get.deprecated).not.toBe(true);
+	});
+
+	test("/github/repos は公開フィールドだけをスキーマに含む", async () => {
+		const response = await app.request("/openapi.json");
+		const { paths } = await response.json();
+		const { responses, deprecated } = paths["/github/repos"].get;
+
+		expect(deprecated).not.toBe(true);
+		expect(Object.keys(responses)).toEqual(["200", "500"]);
+		const { properties } = responses["200"].content["application/json"].schema;
+		expect(Object.keys(properties)).toEqual(
+			Object.keys(reposResponseSchema.shape),
+		);
+		for (const list of [properties.pinned, properties.repositories]) {
+			expect(Object.keys(list.items.properties)).toEqual([
+				"name",
+				"description",
+				"url",
+				"homepageUrl",
+				"primaryLanguage",
+				"stargazerCount",
+				"topics",
+				"updatedAt",
+			]);
+		}
 	});
 
 	test("/docs はバージョンを固定した Swagger UI の CSS と JS を読み込む", async () => {

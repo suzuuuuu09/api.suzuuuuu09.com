@@ -50,7 +50,7 @@ export const contribDataSchema = z.object({
 	weeks: z.array(contribResponseWeekSchema),
 });
 
-// 公開レスポンスのスキーマ（GET /contrib）
+// 公開レスポンスのスキーマ（GET /github/contrib）
 export const contribResponseSchema = z
 	.object({
 		username: z.string(),
